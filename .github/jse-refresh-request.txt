@@ -1,1 +1,2 @@
-Recovery and schedule diagnosis: missing 2026-11-30 Jamaica market close. Requested 2026-12-01 Jamaica.
+Manual recovery requested 2026-12-01 for JSE trading session 2026-11-30.
+Request UTC: 2026-12-01T07:12:56.311Z
