@@ -1,3 +1,3 @@
-Independent scheduled collector recovery
-Requested Jamaica: 2026-12-02T15:17:03-05:00
-Expected JSE session: 2026-12-02
+Manual collector recovery
+Requested Jamaica: 2026-12-07T19:15:00-05:00
+Expected JSE session: 2026-12-07
