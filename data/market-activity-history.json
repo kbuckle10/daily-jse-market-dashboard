@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-08T08:18:02.528Z",
+  "updatedAt": "2026-12-08T11:16:32.887Z",
   "tickers": {
     "SEP": [
       {
@@ -1570,7 +1570,7 @@
         "volume": 51577,
         "valueTraded": 0,
         "trades": 0,
-        "sharesOutstanding": 2420000000,
+        "sharesOutstanding": 2450000000,
         "floatShares": 1070000000.0000001
       }
     ],
