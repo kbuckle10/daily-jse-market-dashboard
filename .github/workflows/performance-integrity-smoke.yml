@@ -1,0 +1,48 @@
+name: Performance integrity smoke test
+on:
+  push:
+    branches: [fix/performance-history-integrity]
+    paths: ['scripts/refresh-sa-performance.mjs', 'scripts/merge-shards.mjs', '.github/workflows/performance-integrity-smoke.yml']
+permissions:
+  contents: read
+concurrency:
+  group: performance-integrity-smoke
+  cancel-in-progress: true
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Syntax and isolate GK
+        run: |
+          node --check scripts/refresh-sa-performance.mjs
+          node --check scripts/merge-shards.mjs
+          node --check app.js
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import vm from 'node:vm';
+          const c={window:{}};vm.runInNewContext(fs.readFileSync('data.js','utf8'),c);
+          const d=c.window.JSE_DASHBOARD_DATA;
+          d.stocks=d.stocks.filter(s=>s.ticker==='GK');
+          if(d.stocks.length!==1)throw Error('GK missing');
+          fs.writeFileSync('data.js','window.JSE_DASHBOARD_DATA = '+JSON.stringify(d)+';');
+          JS
+      - run: npm run refresh:sa
+      - name: Validate captured SA periods
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import vm from 'node:vm';
+          const c={window:{}};vm.runInNewContext(fs.readFileSync('data.js','utf8'),c);
+          const s=c.window.JSE_DASHBOARD_DATA.stocks[0];
+          const fields=['w1','m1','ytd','m3','m6','y1','y5'];
+          console.log(JSON.stringify({ticker:s.ticker,asOf:s.performanceAsOf,periods:fields.map(k=>({field:k,value:s[k],date:s.performanceFieldAsOf?.[k],status:s.performanceFieldStatus?.[k]}))},null,2));
+          const missing=fields.filter(k=>!Number.isFinite(s[k])||!s.performanceFieldAsOf?.[k]||s.performanceFieldAsOf[k]!==s.performanceAsOf);
+          if(missing.length)throw Error('Unverified SA periods: '+missing.join(', '));
+          JS
