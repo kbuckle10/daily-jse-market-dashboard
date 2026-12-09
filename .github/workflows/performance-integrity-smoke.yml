@@ -18,7 +18,7 @@ jobs:
         with:
           node-version: 22
       - run: npm install
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install chromium
       - name: Syntax and isolate GK
         run: |
           node --check scripts/refresh-sa-performance.mjs
