@@ -1,3 +1,4 @@
+import { applyPerformance } from './apply-jse-performance.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -61,28 +62,7 @@ if(jseDates.length){
 
 // Prefer same-source JSE returns whenever a verified historical anchor exists.
 const closeHistory=fs.existsSync('data/jse-close-history.json')?JSON.parse(fs.readFileSync('data/jse-close-history.json','utf8')).prices:{};
-for(const stock of baseline.stocks){
-  const date=parseQuoteDate(stock.priceDate);
-  const official=/•\s*JSE\s*$/i.test(String(stock.priceDate||''))||String(stock.source||'').toUpperCase()==='JSE';
-  stock.performanceFieldSource={};
-  for(const [field,months] of Object.entries({w1:0,m1:1,ytd:-1,m3:3,m6:6,y1:12,y5:60})){
-    stock.performanceFieldSource[field]=stock[field]!=null?'StockAnalysis':'unavailable';
-    if(!official||!date||!(Number(stock.price)>0))continue;
-    const target=new Date(date);
-    if(months===-1)target.setUTCFullYear(target.getUTCFullYear()-1,11,31);
-    else if(months===0)target.setUTCDate(target.getUTCDate()-7);
-    else {const day=target.getUTCDate();target.setUTCDate(1);target.setUTCMonth(target.getUTCMonth()-months);const end=new Date(target);end.setUTCMonth(end.getUTCMonth()+1,0);target.setUTCDate(Math.min(day,end.getUTCDate()));}
-    const key=target.toISOString().slice(0,10);
-    const rows=Object.entries(closeHistory[stock.ticker]||{}).filter(([d,p])=>d<=key&&Number(p)>0).sort((a,b)=>b[0].localeCompare(a[0]));
-    const anchor=rows[0];
-    if(!anchor||target-new Date(anchor[0])>7*86400000)continue;
-    stock[field]=Number(((Number(stock.price)/Number(anchor[1])-1)*100).toFixed(2));
-    stock.performanceFieldSource[field]='JSE daily closes';
-    stock.performanceFieldStatus=stock.performanceFieldStatus||{};
-    stock.performanceFieldStatus[field]='history-derived';
-  }
-  stock.performanceSource='JSE preferred; StockAnalysis fallback';
-}
+applyPerformance(baseline.stocks,closeHistory,parseQuoteDate);
 
 baseline.priceLabel='Latest completed JSE close';
 baseline.priceSourcePolicy='JSE Trade Summary/Trade Quotes primary; StockAnalysis historical/fallback; direct JSE instrument pages retained for company links and corporate actions.';
