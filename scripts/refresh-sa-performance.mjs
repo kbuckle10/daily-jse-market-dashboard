@@ -116,7 +116,6 @@ async function readHistoryRows(context,ticker){
         const key=`${r.date.toISOString().slice(0,10)}|${r.close}`;
         if(!seen.has(key)){seen.add(key);collected.push(r);}
       }
-      const years=new Set(collected.map(r=>r.date.getFullYear()));
       const newest = Math.max(...collected.map(r=>r.date.valueOf()));
       const cutoff = new Date(newest); cutoff.setUTCFullYear(cutoff.getUTCFullYear()-1);
       if(collected.some(r=>r.date<=cutoff)) break;
@@ -150,13 +149,14 @@ function historicalReturn(rows,days,months=0){
   if(months){const day=target.getUTCDate();target.setUTCDate(1);target.setUTCMonth(target.getUTCMonth()-months);const end=new Date(target);end.setUTCMonth(end.getUTCMonth()+1,0);target.setUTCDate(Math.min(day,end.getUTCDate()));}
   else target.setUTCDate(target.getUTCDate()-days);
   const comparison=sorted.find(r=>r.date<=target);
-  return comparison ? ((latest.close/comparison.close)-1)*100 : null;
+  return comparison && target-comparison.date<=7*86400000 ? ((latest.close/comparison.close)-1)*100 : null;
 }
 function ytdReturn(rows){
   if(rows.length<2) return null;
-  const sorted=[...rows].sort((a,b)=>b.date-a.date), latest=sorted[0], priorYear=latest.date.getFullYear()-1;
-  const priorClose=[...sorted].filter(r=>r.date.getFullYear()===priorYear).sort((a,b)=>b.date-a.date)[0];
-  return priorClose ? ((latest.close/priorClose.close)-1)*100 : null;
+  const sorted=[...rows].sort((a,b)=>b.date-a.date), latest=sorted[0], priorYear=latest.date.getUTCFullYear()-1;
+  const priorClose=[...sorted].filter(r=>r.date.getUTCFullYear()===priorYear).sort((a,b)=>b.date-a.date)[0];
+  const yearEnd=new Date(Date.UTC(priorYear,11,31));
+  return priorClose && yearEnd-priorClose.date<=7*86400000 ? ((latest.close/priorClose.close)-1)*100 : null;
 }
 
 const data=readDashboard();
@@ -297,6 +297,8 @@ for(const stock of data.stocks){
       }
     }
     stock.performanceSource='SA';
+    stock.performancePriceBasis='StockAnalysis split-adjusted Close (excludes cash dividends)';
+    stock.performanceAsOf=latestHistory?.date.toISOString().slice(0,10)??null;
   }catch(err){
     console.error(`${ticker} history: ${err.message}`);
     for(const field of ['w1','m1','ytd','m3','m6','y1']){
