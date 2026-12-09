@@ -1,4 +1,3 @@
-import { applyPerformance } from './apply-jse-performance.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -60,10 +59,16 @@ if(jseDates.length){
   baseline.updated=latest.toISOString().slice(0,10);
 }
 
-// Prefer same-source JSE returns whenever a verified historical anchor exists.
-const closeHistory=fs.existsSync('data/jse-close-history.json')?JSON.parse(fs.readFileSync('data/jse-close-history.json','utf8')).prices:{};
-applyPerformance(baseline.stocks,closeHistory,parseQuoteDate);
-
+// Historical performance is a separate StockAnalysis price series.
+for(const stock of baseline.stocks){
+  stock.performanceFieldSource={};
+  for(const field of ['w1','m1','ytd','m3','m6','y1','y5']){
+    const valid=Number.isFinite(stock[field]) && ['captured','history-derived'].includes(stock.performanceFieldStatus?.[field]);
+    if(!valid)stock[field]=null;
+    stock.performanceFieldSource[field]=valid?'StockAnalysis':'unavailable';
+  }
+  stock.performanceSource='SA';
+}
 baseline.priceLabel='Latest completed JSE close';
 baseline.priceSourcePolicy='JSE Trade Summary/Trade Quotes primary; StockAnalysis historical/fallback; direct JSE instrument pages retained for company links and corporate actions.';
 baseline.refreshedAt=new Date().toISOString();
