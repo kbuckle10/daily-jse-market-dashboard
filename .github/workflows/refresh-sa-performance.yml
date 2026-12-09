@@ -41,7 +41,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           ref: main
-          fetch-depth: 0
+          fetch-depth: 1
       - id: guard
         name: Skip only if today's dataset is already published
         uses: actions/github-script@v7
@@ -100,7 +100,7 @@ jobs:
       - name: Reconcile against official JSE Main Market ordinary-share universe
         if: steps.guard.outputs.run_refresh == 'true'
         run: |
-          npm install
+          npm ci
           npx playwright install chromium
           node scripts/discover-jse-main-market.mjs
       - name: Validate dynamic universe
@@ -137,10 +137,10 @@ jobs:
           path: |
             ~/.npm
             ~/.cache/ms-playwright
-          key: jse-node-playwright-${{ runner.os }}-${{ hashFiles('package.json') }}
+          key: jse-node-playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
           restore-keys: |
             jse-node-playwright-${{ runner.os }}-
-      - run: npm install
+      - run: npm ci
       - name: Ensure Chromium is available
         run: npx playwright install chromium
       - uses: actions/download-artifact@v4
@@ -194,8 +194,6 @@ jobs:
         run: npm run refresh:dividend-fx
       - name: Validate dividend and yield integrity
         run: npm run validate:dividends
-      - name: Update market activity history from StockAnalysis collection
-        run: node scripts/update-market-activity-history.mjs
       - name: Validate merged dataset
         run: |
           node <<'NODE'
