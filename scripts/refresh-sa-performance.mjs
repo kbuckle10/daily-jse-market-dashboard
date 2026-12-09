@@ -167,6 +167,9 @@ const unresolved=[];
 for(const stock of data.stocks){
   const ticker=stock.ticker;
   stock.performanceFieldStatus = stock.performanceFieldStatus || {};
+  stock.performanceAsOf=null;
+  stock.performanceFieldAsOf={};
+  let overviewDate=null;
   // Never silently retain an earlier session's performance values.
   for(const field of ['w1','m1','ytd','m3','m6','y1']){stock[field]=null;stock.performanceFieldStatus[field]='not-captured';}
   // Clear stale 5Y data until today's StockAnalysis overview chart confirms it.
@@ -200,6 +203,7 @@ for(const stock of data.stocks){
       stock.primaryListing=stock.primaryListing||{market:'JMSE',ticker,source:'StockAnalysis',url:`https://stockanalysis.com/quote/jmse/${ticker}/`};
             const quote=await captureQuote(page);
       if(quote){
+        const parsed=new Date(quote.date); overviewDate=Number.isNaN(parsed.valueOf())?null:parsed.toISOString().slice(0,10);
         stock.price=quote.price; stock.dayJmd=quote.dayJmd; stock.dayPct=quote.dayPct;
         stock.priceDate=`${quote.date} • SA delayed`; stock.source='SA';
         if(stock.ttmDps!=null && quote.price>0) stock.trailingYield=Number((stock.ttmDps/quote.price*100).toFixed(2));
@@ -208,9 +212,10 @@ for(const stock of data.stocks){
       } else console.log('quote: not captured; preserving prior dashboard quote');
       for(const [field,label] of PERIODS.filter(([field])=>field==='y5')){
         const value=await capturePeriod(page,label);
-        if(value!=null && Number.isFinite(value)){
+        if(value!=null && Number.isFinite(value) && overviewDate){
           stock[field]=Number(value.toFixed(2));
           stock.performanceFieldStatus[field]='captured';
+          stock.performanceFieldAsOf[field]=overviewDate;
           console.log(`${label}: ${stock[field]}% (displayed SA)`);
         } else {
           if(field==='y5') stock.performanceFieldStatus.y5='not-captured';
@@ -299,6 +304,7 @@ for(const stock of data.stocks){
     stock.performanceSource='SA';
     stock.performancePriceBasis='StockAnalysis split-adjusted Close (excludes cash dividends)';
     stock.performanceAsOf=latestHistory?.date.toISOString().slice(0,10)??null;
+    for(const field of ['w1','m1','ytd','m3','m6','y1'])if(stock.performanceFieldStatus[field]==='history-derived')stock.performanceFieldAsOf[field]=stock.performanceAsOf;
   }catch(err){
     console.error(`${ticker} history: ${err.message}`);
     for(const field of ['w1','m1','ytd','m3','m6','y1']){
