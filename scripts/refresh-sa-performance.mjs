@@ -117,7 +117,9 @@ async function readHistoryRows(context,ticker){
         if(!seen.has(key)){seen.add(key);collected.push(r);}
       }
       const years=new Set(collected.map(r=>r.date.getFullYear()));
-      if(years.size>=2) break;
+      const newest = Math.max(...collected.map(r=>r.date.valueOf()));
+      const cutoff = new Date(newest); cutoff.setUTCFullYear(cutoff.getUTCFullYear()-1);
+      if(collected.some(r=>r.date<=cutoff)) break;
       let clicked=false;
       const buttons=page.locator('button');
       const n=await buttons.count().catch(()=>0);
@@ -163,6 +165,8 @@ const unresolved=[];
 for(const stock of data.stocks){
   const ticker=stock.ticker;
   stock.performanceFieldStatus = stock.performanceFieldStatus || {};
+  // Never silently retain an earlier session's performance values.
+  for(const field of ['w1','m1','ytd','m3','m6','y1']){stock[field]=null;stock.performanceFieldStatus[field]='not-captured';}
   // Clear stale 5Y data until today's StockAnalysis overview chart confirms it.
   stock.y5=null;
   stock.performanceFieldStatus.y5='not-captured';
@@ -200,7 +204,7 @@ for(const stock of data.stocks){
         if(stock.buyLow!=null && stock.buyHigh!=null) stock.zoneStatus=quote.price<stock.buyLow?'below':quote.price>stock.buyHigh?'above':'in';
         console.log(`quote: J$${quote.price} ${quote.dayPct}% ${quote.date}`);
       } else console.log('quote: not captured; preserving prior dashboard quote');
-      for(const [field,label] of PERIODS){
+      for(const [field,label] of PERIODS.filter(([field])=>field==='y5')){
         const value=await capturePeriod(page,label);
         if(value!=null && Number.isFinite(value)){
           stock[field]=Number(value.toFixed(2));
@@ -220,7 +224,8 @@ for(const stock of data.stocks){
     const latestHistory=sortedHistory[0];
     if(latestHistory&&Number.isFinite(latestHistory.close)){
       const iso=latestHistory.date.toISOString().slice(0,10);
-      const currentIso=String(stock.priceDate||'').match(/20\d{2}-\d{2}-\d{2}/)?.[0]||null;
+      const currentDate=new Date(String(stock.priceDate||'').split(' • ')[0]);
+      const currentIso=Number.isNaN(currentDate.valueOf())?null:currentDate.toISOString().slice(0,10);
       if(!currentIso||iso>=currentIso){
         stock.price=Number(latestHistory.close.toFixed(2));
         stock.priceDate=`${iso} • SA delayed`;
@@ -266,7 +271,7 @@ for(const stock of data.stocks){
     }
     const fallbacks={w1:7,m1:30,m3:92,m6:183,y1:366};
     for(const [field,days] of Object.entries(fallbacks)){
-      if(field==='w1' || stock[field]==null){
+      {
         const v=historicalReturn(rows,days);
         if(v!=null&&Number.isFinite(v)){
           stock[field]=Number(v.toFixed(2));
@@ -275,7 +280,7 @@ for(const stock of data.stocks){
         }
       }
     }
-    if(stock.ytd==null){
+    {
       const v=ytdReturn(rows);
       if(v!=null&&Number.isFinite(v)){
         stock.ytd=Number(v.toFixed(2));
