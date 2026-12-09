@@ -95,7 +95,7 @@ async function captureQuote(page){
 }
 async function extractHistoryRows(page){
   const rows=await page.locator('table tbody tr').evaluateAll(trs=>trs.map(tr=>Array.from(tr.querySelectorAll('td')).map(td=>td.textContent?.trim()||''))).catch(()=>[]);
-  return rows.filter(r=>r.length>=5).map(r=>{const pct=r.length>=7?Number(String(r[6]).replace(/[,%+]/g,'')):null;return {date:new Date(r[0]),close:Number(String(r[4]).replace(/,/g,'')),changePct:Number.isFinite(pct)?pct:null,volume:r.length>=8?Number(String(r[7]).replace(/,/g,'')):null};}).filter(r=>!Number.isNaN(r.date.valueOf())&&Number.isFinite(r.close));
+  return rows.filter(r=>r.length>=5).map(r=>{const pct=r.length>=7?Number(String(r[6]).replace(/[,%+]/g,'')):null;return {date:new Date(r[0]),close:Number(String(r[4]).replace(/,/g,'')),changePct:Number.isFinite(pct)?pct:null,volume:r.length>=8?Number(String(r[7]).replace(/,/g,'')):null};}).filter(r=>!Number.isNaN(r.date.valueOf())&&Number.isFinite(r.close)&&r.close>0);
 }
 async function readHistoryRows(context,ticker){
   const page=await context.newPage();
@@ -143,10 +143,12 @@ async function readHistoryRows(context,ticker){
     return collected;
   }finally{await page.close();}
 }
-function historicalReturn(rows,days){
+function historicalReturn(rows,days,months=0){
   if(rows.length<2) return null;
   const sorted=[...rows].sort((a,b)=>b.date-a.date), latest=sorted[0];
-  const target=new Date(latest.date); target.setDate(target.getDate()-days);
+  const target=new Date(latest.date);
+  if(months){const day=target.getUTCDate();target.setUTCDate(1);target.setUTCMonth(target.getUTCMonth()-months);const end=new Date(target);end.setUTCMonth(end.getUTCMonth()+1,0);target.setUTCDate(Math.min(day,end.getUTCDate()));}
+  else target.setUTCDate(target.getUTCDate()-days);
   const comparison=sorted.find(r=>r.date<=target);
   return comparison ? ((latest.close/comparison.close)-1)*100 : null;
 }
@@ -269,10 +271,10 @@ for(const stock of data.stocks){
         console.log(`sinceListing: ${stock.sinceListing}% from ${stock.listingHistoryDate} (earliest SA trading history)`);
       }
     }
-    const fallbacks={w1:7,m1:30,m3:92,m6:183,y1:366};
-    for(const [field,days] of Object.entries(fallbacks)){
+    const fallbacks={w1:[7,0],m1:[0,1],m3:[0,3],m6:[0,6],y1:[0,12]};
+    for(const [field,[days,months]] of Object.entries(fallbacks)){
       {
-        const v=historicalReturn(rows,days);
+        const v=historicalReturn(rows,days,months);
         if(v!=null&&Number.isFinite(v)){
           stock[field]=Number(v.toFixed(2));
           stock.performanceFieldStatus[field]='history-derived';
