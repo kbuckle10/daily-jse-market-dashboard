@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-08T11:16:32.887Z",
+  "updatedAt": "2026-12-09T04:46:58.187Z",
   "tickers": {
     "SEP": [
       {
@@ -520,6 +520,15 @@
         "date": "2026-12-07",
         "close": 18.59,
         "volume": 20242,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": 4550000000,
+        "floatShares": 1040000000
+      },
+      {
+        "date": "2026-12-08",
+        "close": 18.65,
+        "volume": 248390,
         "valueTraded": 0,
         "trades": 0,
         "sharesOutstanding": 4550000000,
@@ -1048,6 +1057,15 @@
         "trades": 0,
         "sharesOutstanding": 1390000000,
         "floatShares": 213980000
+      },
+      {
+        "date": "2026-12-08",
+        "close": 33.46,
+        "volume": 5318,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": 1390000000,
+        "floatShares": 213980000
       }
     ],
     "NCBFG": [
@@ -1572,6 +1590,15 @@
         "trades": 0,
         "sharesOutstanding": 2450000000,
         "floatShares": 1070000000.0000001
+      },
+      {
+        "date": "2026-12-08",
+        "close": 76.1,
+        "volume": 33664,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": 2450000000,
+        "floatShares": 1070000000.0000001
       }
     ],
     "SJ": [
@@ -2092,6 +2119,15 @@
         "date": "2026-12-07",
         "close": 43.46,
         "volume": 15466,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": 3900000000,
+        "floatShares": 782770000
+      },
+      {
+        "date": "2026-12-08",
+        "close": 43.16,
+        "volume": 5715,
         "valueTraded": 0,
         "trades": 0,
         "sharesOutstanding": 3900000000,
@@ -2910,6 +2946,15 @@
         "trades": 0,
         "sharesOutstanding": 12500000000,
         "floatShares": 11580000000
+      },
+      {
+        "date": "2026-12-08",
+        "close": 10.04,
+        "volume": 2771398,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": 12500000000,
+        "floatShares": 11580000000
       }
     ],
     "CPJ": [
@@ -3430,6 +3475,15 @@
         "date": "2026-12-07",
         "close": 6.96,
         "volume": 1271,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": 1100000000,
+        "floatShares": 173560000
+      },
+      {
+        "date": "2026-12-08",
+        "close": 6.96,
+        "volume": 1205,
         "valueTraded": 0,
         "trades": 0,
         "sharesOutstanding": 1100000000,
@@ -3958,6 +4012,15 @@
         "trades": 0,
         "sharesOutstanding": 985990000,
         "floatShares": 828750000
+      },
+      {
+        "date": "2026-12-08",
+        "close": 93.02,
+        "volume": 64770,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": 985990000,
+        "floatShares": 828750000
       }
     ],
     "GENAC": [
@@ -4469,6 +4532,15 @@
         "date": "2026-12-07",
         "close": 8.61,
         "volume": 79133,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": 1180000000,
+        "floatShares": 315340000
+      },
+      {
+        "date": "2026-12-08",
+        "close": 8.75,
+        "volume": 1398,
         "valueTraded": 0,
         "trades": 0,
         "sharesOutstanding": 1180000000,
@@ -4997,6 +5069,15 @@
         "trades": 0,
         "sharesOutstanding": 4850000000,
         "floatShares": 2210000000
+      },
+      {
+        "date": "2026-12-08",
+        "close": 29.35,
+        "volume": 351915,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": 4850000000,
+        "floatShares": 2210000000
       }
     ],
     "SALF": [
@@ -5481,6 +5562,15 @@
         "date": "2026-12-07",
         "close": 3.5,
         "volume": 1000,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": 1040000000,
+        "floatShares": 173750000
+      },
+      {
+        "date": "2026-12-08",
+        "close": 3.5,
+        "volume": 5000,
         "valueTraded": 0,
         "trades": 0,
         "sharesOutstanding": 1040000000,
@@ -6009,6 +6099,15 @@
         "trades": 0,
         "sharesOutstanding": null,
         "floatShares": null
+      },
+      {
+        "date": "2026-12-08",
+        "close": 74.49,
+        "volume": 425519,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": null,
+        "floatShares": null
       }
     ],
     "BIL": [
@@ -6529,6 +6628,15 @@
         "date": "2026-12-07",
         "close": 73.86,
         "volume": 10897,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": 1200000000,
+        "floatShares": 252100000
+      },
+      {
+        "date": "2026-12-08",
+        "close": 73.85,
+        "volume": 1155,
         "valueTraded": 0,
         "trades": 0,
         "sharesOutstanding": 1200000000,
@@ -7057,6 +7165,15 @@
         "trades": 0,
         "sharesOutstanding": 1950000000,
         "floatShares": 1070000000.0000001
+      },
+      {
+        "date": "2026-12-08",
+        "close": 17.65,
+        "volume": 73174,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": 1950000000,
+        "floatShares": 1070000000.0000001
       }
     ],
     "SCIJMD": [
@@ -7577,6 +7694,15 @@
         "date": "2026-12-07",
         "close": 13.16,
         "volume": 48135,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": 570150000,
+        "floatShares": 523440000.00000006
+      },
+      {
+        "date": "2026-12-08",
+        "close": 13.17,
+        "volume": 5367,
         "valueTraded": 0,
         "trades": 0,
         "sharesOutstanding": 570150000,
@@ -8105,6 +8231,15 @@
         "trades": 0,
         "sharesOutstanding": 1000000000,
         "floatShares": 811970000
+      },
+      {
+        "date": "2026-12-08",
+        "close": 14.08,
+        "volume": 1191980,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": 1000000000,
+        "floatShares": 811970000
       }
     ],
     "WIG": [
@@ -8629,6 +8764,15 @@
         "trades": 0,
         "sharesOutstanding": 11000000000,
         "floatShares": 10090000000
+      },
+      {
+        "date": "2026-12-08",
+        "close": 1.04,
+        "volume": 319396,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": 11000000000,
+        "floatShares": 10090000000
       }
     ],
     "138SL": [
@@ -9144,6 +9288,15 @@
         "trades": 0,
         "sharesOutstanding": 536860000,
         "floatShares": 454910000
+      },
+      {
+        "date": "2026-12-08",
+        "close": 4,
+        "volume": 358401,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": 536860000,
+        "floatShares": 454910000
       }
     ],
     "BRG": [
@@ -9655,6 +9808,15 @@
         "date": "2026-12-07",
         "close": 8.37,
         "volume": 30430,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": 214320000,
+        "floatShares": 82660000
+      },
+      {
+        "date": "2026-12-08",
+        "close": 7.36,
+        "volume": 10501,
         "valueTraded": 0,
         "trades": 0,
         "sharesOutstanding": 214320000,
@@ -10183,6 +10345,15 @@
         "trades": 0,
         "sharesOutstanding": 851140000,
         "floatShares": 178350000
+      },
+      {
+        "date": "2026-12-08",
+        "close": 113.98,
+        "volume": 7321,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": 851140000,
+        "floatShares": 178350000
       }
     ],
     "EPLY": [
@@ -10689,6 +10860,15 @@
         "trades": 0,
         "sharesOutstanding": 192470000,
         "floatShares": 11860000
+      },
+      {
+        "date": "2026-12-08",
+        "close": 34,
+        "volume": 27469,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": 192470000,
+        "floatShares": 11860000
       }
     ],
     "FIRSTROCKJMD": [
@@ -11182,6 +11362,15 @@
         "date": "2026-12-07",
         "close": 10,
         "volume": 2000,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": 286030000,
+        "floatShares": 38250000
+      },
+      {
+        "date": "2026-12-08",
+        "close": 10,
+        "volume": 1397,
         "valueTraded": 0,
         "trades": 0,
         "sharesOutstanding": 286030000,
@@ -11710,6 +11899,15 @@
         "trades": 0,
         "sharesOutstanding": 231990000,
         "floatShares": 58360000
+      },
+      {
+        "date": "2026-12-08",
+        "close": 399,
+        "volume": 25243,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": 231990000,
+        "floatShares": 58360000
       }
     ],
     "ENERGY": [
@@ -12234,6 +12432,15 @@
         "trades": 0,
         "sharesOutstanding": 1320000000,
         "floatShares": 139780000
+      },
+      {
+        "date": "2026-12-08",
+        "close": 0.96,
+        "volume": 506,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": 1320000000,
+        "floatShares": 139780000
       }
     ],
     "JP": [
@@ -12727,6 +12934,15 @@
         "date": "2026-12-07",
         "close": 18.35,
         "volume": 50,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": 1050000000,
+        "floatShares": 471850000
+      },
+      {
+        "date": "2026-12-08",
+        "close": 19.19,
+        "volume": 6980,
         "valueTraded": 0,
         "trades": 0,
         "sharesOutstanding": 1050000000,
@@ -13242,6 +13458,15 @@
         "date": "2026-12-07",
         "close": 12.9,
         "volume": 1750,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": 884000000,
+        "floatShares": 467740000
+      },
+      {
+        "date": "2026-12-08",
+        "close": 12.97,
+        "volume": 180,
         "valueTraded": 0,
         "trades": 0,
         "sharesOutstanding": 884000000,
@@ -13770,6 +13995,15 @@
         "trades": 0,
         "sharesOutstanding": 3530000000,
         "floatShares": 722640000
+      },
+      {
+        "date": "2026-12-08",
+        "close": 5.28,
+        "volume": 244380,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": 3530000000,
+        "floatShares": 722640000
       }
     ],
     "LASM": [
@@ -14290,6 +14524,15 @@
         "date": "2026-12-07",
         "close": 11.11,
         "volume": 43639,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": 4150000000.0000005,
+        "floatShares": 781990000
+      },
+      {
+        "date": "2026-12-08",
+        "close": 10.98,
+        "volume": 10787,
         "valueTraded": 0,
         "trades": 0,
         "sharesOutstanding": 4150000000.0000005,
@@ -15135,6 +15378,15 @@
         "trades": 0,
         "sharesOutstanding": 1200000000,
         "floatShares": 71280000
+      },
+      {
+        "date": "2026-12-08",
+        "close": 5.31,
+        "volume": 2434,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": 1200000000,
+        "floatShares": 71280000
       }
     ],
     "MJE": [
@@ -15659,6 +15911,15 @@
         "trades": 0,
         "sharesOutstanding": 1200000000,
         "floatShares": 384780000
+      },
+      {
+        "date": "2026-12-08",
+        "close": 7.2,
+        "volume": 501,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": 1200000000,
+        "floatShares": 384780000
       }
     ],
     "PJAM": [
@@ -16179,6 +16440,15 @@
         "date": "2026-12-07",
         "close": 42.95,
         "volume": 6336,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": 1630000000,
+        "floatShares": 880500000
+      },
+      {
+        "date": "2026-12-08",
+        "close": 45.53,
+        "volume": 35160,
         "valueTraded": 0,
         "trades": 0,
         "sharesOutstanding": 1630000000,
@@ -16727,6 +16997,15 @@
         "trades": 0,
         "sharesOutstanding": null,
         "floatShares": null
+      },
+      {
+        "date": "2026-12-08",
+        "close": 9.95,
+        "volume": 53650,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": null,
+        "floatShares": null
       }
     ],
     "QWI": [
@@ -17251,6 +17530,15 @@
         "trades": 0,
         "sharesOutstanding": 1370000000,
         "floatShares": 573800000
+      },
+      {
+        "date": "2026-12-08",
+        "close": 0.8,
+        "volume": 229203,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": 1370000000,
+        "floatShares": 573800000
       }
     ],
     "RJR": [
@@ -17708,6 +17996,15 @@
         "date": "2026-12-07",
         "close": 1.23,
         "volume": 1086,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": 3000000000,
+        "floatShares": 2120000000
+      },
+      {
+        "date": "2026-12-08",
+        "close": 1.23,
+        "volume": 292,
         "valueTraded": 0,
         "trades": 0,
         "sharesOutstanding": 3000000000,
@@ -18223,6 +18520,15 @@
         "date": "2026-12-07",
         "close": 8.99,
         "volume": 256,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": null,
+        "floatShares": null
+      },
+      {
+        "date": "2026-12-08",
+        "close": 9,
+        "volume": 2213,
         "valueTraded": 0,
         "trades": 0,
         "sharesOutstanding": null,
@@ -19475,6 +19781,15 @@
         "trades": 0,
         "sharesOutstanding": 1730000000,
         "floatShares": 670930000
+      },
+      {
+        "date": "2026-12-08",
+        "close": 1.28,
+        "volume": 12064,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": 1730000000,
+        "floatShares": 670930000
       }
     ],
     "VMIL": [
@@ -19999,6 +20314,15 @@
         "trades": 0,
         "sharesOutstanding": 1500000000,
         "floatShares": 274280000
+      },
+      {
+        "date": "2026-12-08",
+        "close": 2.53,
+        "volume": 12346,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": 1500000000,
+        "floatShares": 274280000
       }
     ],
     "WIPT": [
@@ -20465,6 +20789,15 @@
         "date": "2026-12-07",
         "close": 9.54,
         "volume": 327,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": 11180000000,
+        "floatShares": 4340000
+      },
+      {
+        "date": "2026-12-08",
+        "close": 9.96,
+        "volume": 38,
         "valueTraded": 0,
         "trades": 0,
         "sharesOutstanding": 11180000000,
@@ -20993,6 +21326,15 @@
         "trades": 0,
         "sharesOutstanding": 3770000000,
         "floatShares": 669850000
+      },
+      {
+        "date": "2026-12-08",
+        "close": 24.05,
+        "volume": 73423,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": 3770000000,
+        "floatShares": 669850000
       }
     ],
     "JSE": [
@@ -21517,6 +21859,15 @@
         "trades": 0,
         "sharesOutstanding": 701250000,
         "floatShares": 652020000
+      },
+      {
+        "date": "2026-12-08",
+        "close": 9.9,
+        "volume": 24175,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": 701250000,
+        "floatShares": 652020000
       }
     ],
     "SML": [
@@ -21910,7 +22261,7 @@
       {
         "date": "2026-12-07",
         "close": 6.82,
-        "volume": 1951,
+        "volume": 0,
         "valueTraded": 0,
         "trades": 0,
         "sharesOutstanding": 757830000,
@@ -22439,6 +22790,15 @@
         "trades": 0,
         "sharesOutstanding": 2630000000,
         "floatShares": 1150000000
+      },
+      {
+        "date": "2026-12-08",
+        "close": 19.51,
+        "volume": 7385,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": 2630000000,
+        "floatShares": 1150000000
       }
     ],
     "SRFJMD": [
@@ -22878,6 +23238,15 @@
         "date": "2026-12-07",
         "close": 8.5,
         "volume": 4259,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": 347230000,
+        "floatShares": 265360000
+      },
+      {
+        "date": "2026-12-08",
+        "close": 9.04,
+        "volume": 75000,
         "valueTraded": 0,
         "trades": 0,
         "sharesOutstanding": 347230000,
@@ -23370,6 +23739,15 @@
         "trades": 0,
         "sharesOutstanding": 1500000000,
         "floatShares": 44100000
+      },
+      {
+        "date": "2026-12-08",
+        "close": 15.93,
+        "volume": 251,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": 1500000000,
+        "floatShares": 44100000
       }
     ],
     "CPFV": [
@@ -23844,7 +24222,7 @@
       {
         "date": "2026-12-07",
         "close": 41.73,
-        "volume": 148,
+        "volume": 0,
         "valueTraded": 0,
         "trades": 0,
         "sharesOutstanding": null,
@@ -24171,6 +24549,15 @@
         "date": "2026-12-07",
         "close": 63.81,
         "volume": 4,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": 36940000,
+        "floatShares": 31670000
+      },
+      {
+        "date": "2026-12-08",
+        "close": 64.65,
+        "volume": 11,
         "valueTraded": 0,
         "trades": 0,
         "sharesOutstanding": 36940000,
@@ -24618,6 +25005,15 @@
         "trades": 0,
         "sharesOutstanding": 862220000,
         "floatShares": 173160000
+      },
+      {
+        "date": "2026-12-08",
+        "close": 0.67,
+        "volume": 227,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": 862220000,
+        "floatShares": 173160000
       }
     ],
     "PULS": [
@@ -25029,7 +25425,7 @@
       {
         "date": "2026-12-07",
         "close": 0.99,
-        "volume": 148,
+        "volume": 14,
         "valueTraded": 0,
         "trades": 0,
         "sharesOutstanding": 6520000000,
@@ -25531,6 +25927,15 @@
         "trades": 0,
         "sharesOutstanding": 436630000,
         "floatShares": 372080000
+      },
+      {
+        "date": "2026-12-08",
+        "close": 3.12,
+        "volume": 249,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": 436630000,
+        "floatShares": 372080000
       }
     ],
     "QAINC": [
@@ -25988,6 +26393,15 @@
         "date": "2026-12-07",
         "close": 20.92,
         "volume": 7630,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": 295650000,
+        "floatShares": 189700000
+      },
+      {
+        "date": "2026-12-08",
+        "close": 20.98,
+        "volume": 32708,
         "valueTraded": 0,
         "trades": 0,
         "sharesOutstanding": 295650000,
