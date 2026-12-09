@@ -157,7 +157,15 @@ jobs:
       - name: Collect shard
         run: |
           npm run refresh:sa || true
-          npm run refresh:sa-research || true
+          # Keep daily statistics, research and dividend-sensitive fields current.
+          node scripts/refresh-sa-research.mjs || true
+          node scripts/refresh-sa-statistics.mjs || true
+          # Cash-flow and FFO enrichment is less time-sensitive; retry on failure.
+          if node --input-type=module -e 'import fs from "node:fs"; import vm from "node:vm"; const c={window:{}}; vm.runInNewContext(fs.readFileSync("data.js","utf8"),c); const due=c.window.JSE_DASHBOARD_DATA.stocks.some(s=>!s.cashFlowUpdated || s.cashFlowDataStatus!=="captured" || !Number.isFinite(Date.parse(s.cashFlowUpdated)) || Date.now()-Date.parse(s.cashFlowUpdated)>=7*86400000); process.exit(due?0:1)'; then
+            node scripts/refresh-sa-cashflow.mjs || true
+          fi
+          node refresh-sa-ffo.mjs || true
+          node scripts/refresh-property-ffo-official.mjs || true
           node scripts/refresh-sa-latest-dividend.mjs || true
           npm run refresh:crosslisted || true
           # refresh:jse already runs refresh-jse-links.mjs first; do not fetch links twice.
