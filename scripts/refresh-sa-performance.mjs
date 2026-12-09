@@ -69,13 +69,13 @@ async function capturePeriod(page,label){
       const normalized=body.replace(/\u00a0/g,' ');
       const chart=normalized.match(/1M\s+YTD\s+3M\s+6M\s+1Y\s+5Y\s+Max([\s\S]{0,400}?)(?:Full Chart|Watchlist|Alerts)/i);
       const pct=chart?.[1]?.match(/([+-]?\d+(?:\.\d+)?)\s*%/);
-      if(pct)return Number(pct[1]);
+      // An unlabeled badge cannot prove the selected period; fail closed.
       // Some chart libraries expose labels in textContent, not innerText.
       const textContent=await page.locator('body').textContent().catch(()=>'');
       const compact=textContent?.replace(/\u00a0/g,' ')||'';
       const chartText=compact.match(/1M\s*YTD\s*3M\s*6M\s*1Y\s*5Y\s*Max([\s\S]{0,400}?)(?:Full Chart|Watchlist|Alerts)/i);
       const textPct=chartText?.[1]?.match(/([+-]?\d+(?:\.\d+)?)\s*%/);
-      if(textPct)return Number(textPct[1]);
+      // Do not accept an unlabeled textContent percentage.
       if(i===15){
         console.warn('SA 5Y diagnostic: no chart badge in text after 5Y selection; nearby visible text:',normalized.slice(Math.max(0,normalized.indexOf('1M\nYTD')-80),normalized.indexOf('1M\nYTD')+350).replace(/\n/g,' | ').slice(0,500));
         console.warn('SA 5Y diagnostic: chart textContent:',String(chartText?.[0]||'not-found').slice(0,500));
@@ -95,7 +95,7 @@ async function captureQuote(page){
 }
 async function extractHistoryRows(page){
   const rows=await page.locator('table tbody tr').evaluateAll(trs=>trs.map(tr=>Array.from(tr.querySelectorAll('td')).map(td=>td.textContent?.trim()||''))).catch(()=>[]);
-  return rows.filter(r=>r.length>=5).map(r=>{const pct=r.length>=7?Number(String(r[6]).replace(/[,%+]/g,'')):null;return {date:new Date(r[0]),close:Number(String(r[4]).replace(/,/g,'')),changePct:Number.isFinite(pct)?pct:null,volume:r.length>=8?Number(String(r[7]).replace(/,/g,'')):null};}).filter(r=>!Number.isNaN(r.date.valueOf())&&Number.isFinite(r.close)&&r.close>0);
+  return rows.filter(r=>r.length>=5).map(r=>{const pct=r.length>=7&&/\d/.test(r[6])?Number(String(r[6]).replace(/[,%+]/g,'')):null;return {date:new Date(r[0]),close:Number(String(r[4]).replace(/,/g,'')),changePct:Number.isFinite(pct)?pct:null,volume:r.length>=8?Number(String(r[7]).replace(/,/g,'')):null};}).filter(r=>!Number.isNaN(r.date.valueOf())&&Number.isFinite(r.close)&&r.close>0);
 }
 async function readHistoryRows(context,ticker){
   const page=await context.newPage();
