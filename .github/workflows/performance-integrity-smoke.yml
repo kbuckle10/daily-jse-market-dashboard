@@ -18,7 +18,6 @@ jobs:
         with:
           node-version: 22
       - run: npm install
-      - run: npx playwright install chromium
       - name: Syntax and isolate GK
         run: |
           node --check scripts/refresh-sa-performance.mjs
@@ -33,6 +32,17 @@ jobs:
           if(d.stocks.length!==1)throw Error('GK missing');
           fs.writeFileSync('data.js','window.JSE_DASHBOARD_DATA = '+JSON.stringify(d)+';');
           JS
+      - name: Install Chromium and capture diagnostics
+        run: |
+          set -o pipefail
+          npx playwright install chromium 2>&1 | tee chromium-install.log
+      - name: Preserve browser installation diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chromium-install-diagnostics
+          path: chromium-install.log
+          retention-days: 3
       - run: npm run refresh:sa
       - name: Validate captured SA periods
         run: |
