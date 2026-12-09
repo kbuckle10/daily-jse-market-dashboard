@@ -43,12 +43,13 @@ jobs:
           ref: main
           fetch-depth: 1
       - id: guard
-        name: Skip only if today's dataset is already published
+        name: Skip scheduled or recovery-only runs if today's dataset is already published
         uses: actions/github-script@v7
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
-            if (context.eventName !== 'schedule') {
+            const recoveryPush = context.eventName === 'push' && (context.payload.commits || []).length > 0 && (context.payload.commits || []).every(c => [...(c.added || []), ...(c.modified || []), ...(c.removed || [])].every(p => p === '.github/jse-refresh-request.txt'));
+            if (context.eventName !== 'schedule' && !recoveryPush) {
               core.setOutput('run_refresh', 'true');
               return;
             }
