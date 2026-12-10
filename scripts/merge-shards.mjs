@@ -64,12 +64,13 @@ for(const stock of baseline.stocks){
   stock.performanceFieldSource={};
   for(const field of ['w1','m1','ytd','m3','m6','y1','y5']){
     const session=stock.performanceFieldAsOf?.[field];
-    const valid=Number.isFinite(stock[field]) && ['captured','history-derived'].includes(stock.performanceFieldStatus?.[field]) && session===baseline.updated;
+    const valid=Number.isFinite(stock[field]) && ['captured','history-derived'].includes(stock.performanceFieldStatus?.[field]) && /^\d{4}-\d{2}-\d{2}$/.test(session||'') && session<=baseline.updated && session===stock.performanceAsOf;
     if(!valid && Number.isFinite(stock[field]))stock.performanceFieldStatus[field]='session-unverified';
     if(!valid)stock[field]=null;
     stock.performanceFieldSource[field]=valid?'StockAnalysis':'unavailable';
   }
   stock.performanceSource='SA';
+  stock.performanceFreshnessStatus=stock.performanceAsOf===baseline.updated?'current':'lagging';
 }
 baseline.priceLabel='Latest completed JSE close';
 baseline.priceSourcePolicy='JSE Trade Summary/Trade Quotes primary; StockAnalysis historical/fallback; direct JSE instrument pages retained for company links and corporate actions.';
