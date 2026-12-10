@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-10T06:38:21.888Z",
+  "updatedAt": "2026-12-10T08:51:42.620Z",
   "tickers": {
     "SEP": [
       {
@@ -12096,7 +12096,7 @@
         "valueTraded": 0,
         "trades": 0,
         "sharesOutstanding": 231990000,
-        "floatShares": 58360000
+        "floatShares": 58550000
       }
     ],
     "ENERGY": [
