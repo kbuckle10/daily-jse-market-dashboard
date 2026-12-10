@@ -6,7 +6,7 @@ const { chromium, devices } = require('playwright');
  await page.addInitScript(()=>localStorage.setItem('dailyJseTrackedTickersV2',JSON.stringify(['GK','CCC','TJH','LASM'])));
  await page.goto(url,{waitUntil:'domcontentloaded',timeout:60000});
  await page.locator('#cardView a.source-external').first().waitFor({state:'attached',timeout:30000});
- await page.locator('#cardViewBtn').click();
+ if(await page.locator('#cardViewBtn').isVisible()) await page.locator('#cardViewBtn').click();
  await page.locator('#cardView a.source-external').first().waitFor({timeout:30000});
  for(const source of ['jse','sa']){
    const link=page.locator('#cardView a.source-external.'+source).first();
