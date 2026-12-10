@@ -52,37 +52,14 @@ async function safeGoto(page,url){
   return false;
 }
 async function capturePeriod(page,label){
-  const target=returnRegex(label);
-  const clicked=await clickExactLabel(page,label);
-  if(!clicked){
-    if(label==='5Y')console.warn('SA 5Y diagnostic: period selector was not clickable');
-    return null;
-  }
+  if(!await clickExactLabel(page,label))return null;
   for(let i=0;i<16;i++){
     await page.waitForTimeout(300);
+    const active=page.locator('button[data-active="true"]').filter({hasText:new RegExp('^\\s*'+label+'\\s*$')});
+    if(!await active.count())continue;
     const body=await page.locator('body').innerText().catch(()=>'');
-    const m=body.match(target);
-    if(m) return Number(m[1]);
-    if(label==='5Y'){
-      // SA renders the chart return badge separately from the selected period.
-      // Search only between the chart's period-selector group and Full Chart.
-      const normalized=body.replace(/\u00a0/g,' ');
-      const chart=normalized.match(/1M\s+YTD\s+3M\s+6M\s+1Y\s+5Y\s+Max([\s\S]{0,400}?)(?:Full Chart|Watchlist|Alerts)/i);
-      const pct=chart?.[1]?.match(/([+-]?\d+(?:\.\d+)?)\s*%/);
-      // An unlabeled badge cannot prove the selected period; fail closed.
-      // Some chart libraries expose labels in textContent, not innerText.
-      const textContent=await page.locator('body').textContent().catch(()=>'');
-      const compact=textContent?.replace(/\u00a0/g,' ')||'';
-      const chartText=compact.match(/1M\s*YTD\s*3M\s*6M\s*1Y\s*5Y\s*Max([\s\S]{0,400}?)(?:Full Chart|Watchlist|Alerts)/i);
-      const textPct=chartText?.[1]?.match(/([+-]?\d+(?:\.\d+)?)\s*%/);
-      // Do not accept an unlabeled textContent percentage.
-      if(i===15){
-        console.warn('SA 5Y diagnostic: no chart badge in text after 5Y selection; nearby visible text:',normalized.slice(Math.max(0,normalized.indexOf('1M\nYTD')-80),normalized.indexOf('1M\nYTD')+350).replace(/\n/g,' | ').slice(0,500));
-        console.warn('SA 5Y diagnostic: chart textContent:',String(chartText?.[0]||'not-found').slice(0,500));
-        const near=await page.getByText('5Y',{exact:true}).first().evaluate(el=>el.parentElement?.parentElement?.outerHTML.slice(0,1500)).catch(()=>null);
-        console.warn('SA 5Y diagnostic: selector surrounding HTML:',near||'not-found');
-      }
-    }
+    const match=body.match(/1M\s+YTD\s+3M\s+6M\s+1Y\s+5Y\s+Max\s+([+-]?\d+(?:\.\d+)?)\s*%/i);
+    if(match)return Number(match[1]);
   }
   return null;
 }
@@ -104,20 +81,20 @@ async function readHistoryRows(context,ticker){
     await dismissOverlays(page);
     await page.waitForSelector('table tbody tr',{timeout:12000}).catch(()=>{});
     // History table supplies short-term baselines; 5Y comes from the overview chart.
-    if(await clickExactLabel(page,'5Y')){
+    if(await clickExactLabel(page,'1Y')){
       await page.waitForTimeout(800);
       await page.waitForSelector('table tbody tr',{timeout:8000}).catch(()=>{});
     }
     const collected=[];
     const seen=new Set();
-    for(let pageNo=0; pageNo<40; pageNo++){
+    for(let pageNo=0; pageNo<12; pageNo++){
       const rows=await extractHistoryRows(page);
       for(const r of rows){
         const key=`${r.date.toISOString().slice(0,10)}|${r.close}`;
         if(!seen.has(key)){seen.add(key);collected.push(r);}
       }
       const newest = Math.max(...collected.map(r=>r.date.valueOf()));
-      const cutoff = new Date(newest); cutoff.setUTCFullYear(cutoff.getUTCFullYear()-5);
+      const cutoff = new Date(newest); cutoff.setUTCFullYear(cutoff.getUTCFullYear()-1);
       if(collected.some(r=>r.date<=cutoff)) break;
       let clicked=false;
       const buttons=page.locator('button');
@@ -201,16 +178,18 @@ for(const stock of data.stocks){
         stock.dividendTaxStatus=recognizedCountries.has(stock.saCountry)?'verified':'review';
       }
       stock.primaryListing=stock.primaryListing||{market:'JMSE',ticker,source:'StockAnalysis',url:`https://stockanalysis.com/quote/jmse/${ticker}/`};
-            const quote=await captureQuote(page);
+            const dateMatch=overviewText.match(/At close:\s*([A-Za-z]{3,9}\s+\d{1,2},\s+\d{4})/i);
+      if(dateMatch){const d=new Date(dateMatch[1]);if(Number.isFinite(d.valueOf()))overviewDate=d.toISOString().slice(0,10);}
+      const quote=await captureQuote(page);
       if(quote){
-        const parsed=new Date(quote.date); overviewDate=Number.isNaN(parsed.valueOf())?null:parsed.toISOString().slice(0,10);
+        const parsed=new Date(quote.date); overviewDate=Number.isNaN(parsed.valueOf())?overviewDate:parsed.toISOString().slice(0,10);
         stock.price=quote.price; stock.dayJmd=quote.dayJmd; stock.dayPct=quote.dayPct;
         stock.priceDate=`${quote.date} • SA delayed`; stock.source='SA';
         if(stock.ttmDps!=null && quote.price>0) stock.trailingYield=Number((stock.ttmDps/quote.price*100).toFixed(2));
         if(stock.buyLow!=null && stock.buyHigh!=null) stock.zoneStatus=quote.price<stock.buyLow?'below':quote.price>stock.buyHigh?'above':'in';
         console.log(`quote: J$${quote.price} ${quote.dayPct}% ${quote.date}`);
       } else console.log('quote: not captured; preserving prior dashboard quote');
-      for(const [field,label] of PERIODS.filter(([field])=>field==='y5')){
+      for(const [field,label] of PERIODS.filter(([field])=>['ytd','y1','y5'].includes(field))){
         const value=await capturePeriod(page,label);
         if(value!=null && Number.isFinite(value) && overviewDate){
           stock[field]=Number(value.toFixed(2));
