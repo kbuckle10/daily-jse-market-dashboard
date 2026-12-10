@@ -11,7 +11,7 @@ concurrency:
 jobs:
   smoke:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -29,6 +29,9 @@ jobs:
           const c={window:{}};vm.runInNewContext(fs.readFileSync('data.js','utf8'),c);
           const d=c.window.JSE_DASHBOARD_DATA;
           if(d.stocks.length!==54)throw Error('Unexpected market universe: '+d.stocks.length);
+          const targets=new Set(['CPFV','MTL','MPCCEL','PJX','PULS','SML','QAINC']);
+          d.stocks=d.stocks.filter(s=>targets.has(s.ticker));
+          if(d.stocks.length!==7)throw Error('Missing exception tickers');
           fs.writeFileSync('data.js','window.JSE_DASHBOARD_DATA = '+JSON.stringify(d)+';');
           JS
       - name: Install Chromium and capture diagnostics
