@@ -189,7 +189,7 @@ for(const stock of data.stocks){
         if(stock.buyLow!=null && stock.buyHigh!=null) stock.zoneStatus=quote.price<stock.buyLow?'below':quote.price>stock.buyHigh?'above':'in';
         console.log(`quote: J$${quote.price} ${quote.dayPct}% ${quote.date}`);
       } else console.log('quote: not captured; preserving prior dashboard quote');
-      for(const [field,label] of PERIODS.filter(([field])=>['ytd','y1','y5'].includes(field))){
+      for(const [field,label] of PERIODS.filter(([field])=>['m1','m3','m6','ytd','y1','y5'].includes(field))){
         const value=await capturePeriod(page,label);
         if(value!=null && Number.isFinite(value) && overviewDate){
           stock[field]=Number(value.toFixed(2));
