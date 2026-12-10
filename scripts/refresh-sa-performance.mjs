@@ -163,14 +163,19 @@ for(const stock of data.stocks){
       await dismissOverlays(page); await page.waitForTimeout(700);
       const overviewText=await page.locator('body').innerText().catch(()=>'');
       let countryMatch=overviewText.match(/(?:^|\n)Country\s*\n?\s*([^\n]+)/i);
-      const profilePage=await context.newPage();
+      const profileAge=Date.now()-Date.parse(stock.saProfileCheckedAt||'');
+      const profileDue=!stock.saCountry||stock.domicileStatus==='review'||!Number.isFinite(profileAge)||profileAge<0||profileAge>=30*86400000;
+      if(profileDue){
+        const profilePage=await context.newPage();
       try{
         if(await safeGoto(profilePage,`https://stockanalysis.com/quote/jmse/${ticker}/company/`)){
           await dismissOverlays(profilePage); await profilePage.waitForTimeout(500);
           const profileText=await profilePage.locator('body').innerText().catch(()=>'');
+          stock.saProfileCheckedAt=new Date().toISOString();
           countryMatch=profileText.match(/(?:^|\n)Country\s*\n?\s*([^\n]+)/i)||countryMatch;
         }
       }finally{await profilePage.close();}
+      }
       if(countryMatch&&countryMatch[1]){
         stock.saCountry=countryMatch[1].trim();
         if(!stock.domicile||stock.domicileStatus==='review'){stock.domicile=stock.saCountry;stock.domicileStatus='sa-detected';}
