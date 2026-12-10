@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-10T11:21:31.613Z",
+  "updatedAt": "2026-12-10T14:51:34.276Z",
   "tickers": {
     "SEP": [
       {
@@ -11043,7 +11043,7 @@
       },
       {
         "date": "2026-12-09",
-        "close": 34,
+        "close": 33.12,
         "volume": 717,
         "valueTraded": 0,
         "trades": 0,
@@ -16175,7 +16175,7 @@
       },
       {
         "date": "2026-12-09",
-        "close": 7.75,
+        "close": 7.29,
         "volume": 485510,
         "valueTraded": 0,
         "trades": 0,
@@ -18300,7 +18300,7 @@
       },
       {
         "date": "2026-12-09",
-        "close": 1.23,
+        "close": 1.26,
         "volume": 1632,
         "valueTraded": 0,
         "trades": 0,
