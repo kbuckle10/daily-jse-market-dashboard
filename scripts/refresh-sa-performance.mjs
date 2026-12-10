@@ -104,20 +104,20 @@ async function readHistoryRows(context,ticker){
     await dismissOverlays(page);
     await page.waitForSelector('table tbody tr',{timeout:12000}).catch(()=>{});
     // History table supplies short-term baselines; 5Y comes from the overview chart.
-    if(await clickExactLabel(page,'1Y')){
+    if(await clickExactLabel(page,'5Y')){
       await page.waitForTimeout(800);
       await page.waitForSelector('table tbody tr',{timeout:8000}).catch(()=>{});
     }
     const collected=[];
     const seen=new Set();
-    for(let pageNo=0; pageNo<12; pageNo++){
+    for(let pageNo=0; pageNo<40; pageNo++){
       const rows=await extractHistoryRows(page);
       for(const r of rows){
         const key=`${r.date.toISOString().slice(0,10)}|${r.close}`;
         if(!seen.has(key)){seen.add(key);collected.push(r);}
       }
       const newest = Math.max(...collected.map(r=>r.date.valueOf()));
-      const cutoff = new Date(newest); cutoff.setUTCFullYear(cutoff.getUTCFullYear()-1);
+      const cutoff = new Date(newest); cutoff.setUTCFullYear(cutoff.getUTCFullYear()-5);
       if(collected.some(r=>r.date<=cutoff)) break;
       let clicked=false;
       const buttons=page.locator('button');
@@ -276,7 +276,8 @@ for(const stock of data.stocks){
         console.log(`sinceListing: ${stock.sinceListing}% from ${stock.listingHistoryDate} (earliest SA trading history)`);
       }
     }
-    const fallbacks={w1:[7,0],m1:[0,1],m3:[0,3],m6:[0,6],y1:[0,12]};
+    console.log(`SA history coverage: ${rows.length} rows, ${sortedHistory.at(-1)?.date.toISOString()} to ${latestHistory?.date.toISOString()}`);
+    const fallbacks={w1:[7,0],m1:[0,1],m3:[0,3],m6:[0,6],y1:[0,12],y5:[0,60]};
     for(const [field,[days,months]] of Object.entries(fallbacks)){
       {
         const v=historicalReturn(rows,days,months);
@@ -304,7 +305,7 @@ for(const stock of data.stocks){
     stock.performanceSource='SA';
     stock.performancePriceBasis='StockAnalysis split-adjusted Close (excludes cash dividends)';
     stock.performanceAsOf=latestHistory?.date.toISOString().slice(0,10)??null;
-    for(const field of ['w1','m1','ytd','m3','m6','y1'])if(stock.performanceFieldStatus[field]==='history-derived')stock.performanceFieldAsOf[field]=stock.performanceAsOf;
+    for(const field of ['w1','m1','ytd','m3','m6','y1','y5'])if(stock.performanceFieldStatus[field]==='history-derived')stock.performanceFieldAsOf[field]=stock.performanceAsOf;
   }catch(err){
     console.error(`${ticker} history: ${err.message}`);
     for(const field of ['w1','m1','ytd','m3','m6','y1']){
