@@ -1,0 +1,69 @@
+name: Performance integrity smoke test
+on:
+  push:
+    branches: [fix/performance-history-integrity]
+    paths: ['scripts/refresh-sa-performance.mjs', 'scripts/merge-shards.mjs', '.github/workflows/performance-integrity-smoke.yml']
+permissions:
+  contents: read
+concurrency:
+  group: performance-integrity-smoke
+  cancel-in-progress: true
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - name: Syntax and verify market universe
+        run: |
+          node --check scripts/refresh-sa-performance.mjs
+          node --check scripts/merge-shards.mjs
+          node --check app.js
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import vm from 'node:vm';
+          const c={window:{}};vm.runInNewContext(fs.readFileSync('data.js','utf8'),c);
+          const d=c.window.JSE_DASHBOARD_DATA;
+          if(d.stocks.length!==54)throw Error('Unexpected market universe: '+d.stocks.length);
+          const targets=new Set(['CPFV','MTL','MPCCEL','PJX','PULS','SML','QAINC']);
+          d.stocks=d.stocks.filter(s=>targets.has(s.ticker));
+          if(d.stocks.length!==7)throw Error('Missing exception tickers');
+          fs.writeFileSync('data.js','window.JSE_DASHBOARD_DATA = '+JSON.stringify(d)+';');
+          JS
+      - name: Install Chromium and capture diagnostics
+        run: |
+          set -o pipefail
+          npx playwright install chromium 2>&1 | tee chromium-install.log
+      - name: Preserve browser installation diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chromium-install-diagnostics
+          path: chromium-install.log
+          retention-days: 3
+      - run: npm run refresh:sa
+      - name: Validate captured SA periods
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import vm from 'node:vm';
+          const c={window:{}};vm.runInNewContext(fs.readFileSync('data.js','utf8'),c);
+          const stocks=c.window.JSE_DASHBOARD_DATA.stocks;
+          const fields=['w1','m1','ytd','m3','m6','y1','y5'];
+          const results=stocks.flatMap(s=>fields.map(k=>({ticker:s.ticker,field:k,value:s[k],date:s.performanceFieldAsOf?.[k],status:s.performanceFieldStatus?.[k],valid:Number.isFinite(s[k])&&!!s.performanceAsOf&&s.performanceFieldAsOf?.[k]===s.performanceAsOf&&['captured','history-derived'].includes(s.performanceFieldStatus?.[k])})));
+          fs.writeFileSync('performance-validation.json',JSON.stringify(results,null,2));
+          const missing=results.filter(r=>!r.valid);
+          console.log(JSON.stringify({stocks:stocks.length,total:results.length,passed:results.length-missing.length,unresolved:missing},null,2));
+          if(missing.length)throw Error('Unverified SA periods: '+missing.length);
+          JS
+      - name: Preserve market validation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: market-performance-validation
+          path: performance-validation.json
+          retention-days: 3

@@ -52,37 +52,14 @@ async function safeGoto(page,url){
   return false;
 }
 async function capturePeriod(page,label){
-  const target=returnRegex(label);
-  const clicked=await clickExactLabel(page,label);
-  if(!clicked){
-    if(label==='5Y')console.warn('SA 5Y diagnostic: period selector was not clickable');
-    return null;
-  }
+  if(!await clickExactLabel(page,label))return null;
   for(let i=0;i<16;i++){
     await page.waitForTimeout(300);
+    const active=page.locator('button[data-active="true"]').filter({hasText:new RegExp('^\\s*'+label+'\\s*$')});
+    if(!await active.count())continue;
     const body=await page.locator('body').innerText().catch(()=>'');
-    const m=body.match(target);
-    if(m) return Number(m[1]);
-    if(label==='5Y'){
-      // SA renders the chart return badge separately from the selected period.
-      // Search only between the chart's period-selector group and Full Chart.
-      const normalized=body.replace(/\u00a0/g,' ');
-      const chart=normalized.match(/1M\s+YTD\s+3M\s+6M\s+1Y\s+5Y\s+Max([\s\S]{0,400}?)(?:Full Chart|Watchlist|Alerts)/i);
-      const pct=chart?.[1]?.match(/([+-]?\d+(?:\.\d+)?)\s*%/);
-      if(pct)return Number(pct[1]);
-      // Some chart libraries expose labels in textContent, not innerText.
-      const textContent=await page.locator('body').textContent().catch(()=>'');
-      const compact=textContent?.replace(/\u00a0/g,' ')||'';
-      const chartText=compact.match(/1M\s*YTD\s*3M\s*6M\s*1Y\s*5Y\s*Max([\s\S]{0,400}?)(?:Full Chart|Watchlist|Alerts)/i);
-      const textPct=chartText?.[1]?.match(/([+-]?\d+(?:\.\d+)?)\s*%/);
-      if(textPct)return Number(textPct[1]);
-      if(i===15){
-        console.warn('SA 5Y diagnostic: no chart badge in text after 5Y selection; nearby visible text:',normalized.slice(Math.max(0,normalized.indexOf('1M\nYTD')-80),normalized.indexOf('1M\nYTD')+350).replace(/\n/g,' | ').slice(0,500));
-        console.warn('SA 5Y diagnostic: chart textContent:',String(chartText?.[0]||'not-found').slice(0,500));
-        const near=await page.getByText('5Y',{exact:true}).first().evaluate(el=>el.parentElement?.parentElement?.outerHTML.slice(0,1500)).catch(()=>null);
-        console.warn('SA 5Y diagnostic: selector surrounding HTML:',near||'not-found');
-      }
-    }
+    const match=body.match(/1M\s+YTD\s+3M\s+6M\s+1Y\s+5Y\s+Max\s+([+-]?\d+(?:\.\d+)?)\s*%/i);
+    if(match)return Number(match[1]);
   }
   return null;
 }
@@ -95,7 +72,7 @@ async function captureQuote(page){
 }
 async function extractHistoryRows(page){
   const rows=await page.locator('table tbody tr').evaluateAll(trs=>trs.map(tr=>Array.from(tr.querySelectorAll('td')).map(td=>td.textContent?.trim()||''))).catch(()=>[]);
-  return rows.filter(r=>r.length>=5).map(r=>{const pct=r.length>=7?Number(String(r[6]).replace(/[,%+]/g,'')):null;return {date:new Date(r[0]),close:Number(String(r[4]).replace(/,/g,'')),changePct:Number.isFinite(pct)?pct:null,volume:r.length>=8?Number(String(r[7]).replace(/,/g,'')):null};}).filter(r=>!Number.isNaN(r.date.valueOf())&&Number.isFinite(r.close));
+  return rows.filter(r=>r.length>=5).map(r=>{const pct=r.length>=7&&/\d/.test(r[6])?Number(String(r[6]).replace(/[,%+]/g,'')):null;return {date:new Date(r[0]),close:Number(String(r[4]).replace(/,/g,'')),changePct:Number.isFinite(pct)?pct:null,volume:r.length>=8?Number(String(r[7]).replace(/,/g,'')):null};}).filter(r=>!Number.isNaN(r.date.valueOf())&&Number.isFinite(r.close)&&r.close>0);
 }
 async function readHistoryRows(context,ticker){
   const page=await context.newPage();
@@ -116,8 +93,9 @@ async function readHistoryRows(context,ticker){
         const key=`${r.date.toISOString().slice(0,10)}|${r.close}`;
         if(!seen.has(key)){seen.add(key);collected.push(r);}
       }
-      const years=new Set(collected.map(r=>r.date.getFullYear()));
-      if(years.size>=2) break;
+      const newest = Math.max(...collected.map(r=>r.date.valueOf()));
+      const cutoff = new Date(newest); cutoff.setUTCFullYear(cutoff.getUTCFullYear()-1);
+      if(collected.some(r=>r.date<=cutoff)) break;
       let clicked=false;
       const buttons=page.locator('button');
       const n=await buttons.count().catch(()=>0);
@@ -141,18 +119,21 @@ async function readHistoryRows(context,ticker){
     return collected;
   }finally{await page.close();}
 }
-function historicalReturn(rows,days){
+function historicalReturn(rows,days,months=0){
   if(rows.length<2) return null;
   const sorted=[...rows].sort((a,b)=>b.date-a.date), latest=sorted[0];
-  const target=new Date(latest.date); target.setDate(target.getDate()-days);
+  const target=new Date(latest.date);
+  if(months){const day=target.getUTCDate();target.setUTCDate(1);target.setUTCMonth(target.getUTCMonth()-months);const end=new Date(target);end.setUTCMonth(end.getUTCMonth()+1,0);target.setUTCDate(Math.min(day,end.getUTCDate()));}
+  else target.setUTCDate(target.getUTCDate()-days);
   const comparison=sorted.find(r=>r.date<=target);
-  return comparison ? ((latest.close/comparison.close)-1)*100 : null;
+  return comparison && target-comparison.date<=7*86400000 ? ((latest.close/comparison.close)-1)*100 : null;
 }
 function ytdReturn(rows){
   if(rows.length<2) return null;
-  const sorted=[...rows].sort((a,b)=>b.date-a.date), latest=sorted[0], priorYear=latest.date.getFullYear()-1;
-  const priorClose=[...sorted].filter(r=>r.date.getFullYear()===priorYear).sort((a,b)=>b.date-a.date)[0];
-  return priorClose ? ((latest.close/priorClose.close)-1)*100 : null;
+  const sorted=[...rows].sort((a,b)=>b.date-a.date), latest=sorted[0], priorYear=latest.date.getUTCFullYear()-1;
+  const priorClose=[...sorted].filter(r=>r.date.getUTCFullYear()===priorYear).sort((a,b)=>b.date-a.date)[0];
+  const yearEnd=new Date(Date.UTC(priorYear,11,31));
+  return priorClose && yearEnd-priorClose.date<=7*86400000 ? ((latest.close/priorClose.close)-1)*100 : null;
 }
 
 const data=readDashboard();
@@ -163,6 +144,11 @@ const unresolved=[];
 for(const stock of data.stocks){
   const ticker=stock.ticker;
   stock.performanceFieldStatus = stock.performanceFieldStatus || {};
+  stock.performanceAsOf=null;
+  stock.performanceFieldAsOf={};
+  let overviewDate=null;
+  // Never silently retain an earlier session's performance values.
+  for(const field of ['w1','m1','ytd','m3','m6','y1']){stock[field]=null;stock.performanceFieldStatus[field]='not-captured';}
   // Clear stale 5Y data until today's StockAnalysis overview chart confirms it.
   stock.y5=null;
   stock.performanceFieldStatus.y5='not-captured';
@@ -192,19 +178,23 @@ for(const stock of data.stocks){
         stock.dividendTaxStatus=recognizedCountries.has(stock.saCountry)?'verified':'review';
       }
       stock.primaryListing=stock.primaryListing||{market:'JMSE',ticker,source:'StockAnalysis',url:`https://stockanalysis.com/quote/jmse/${ticker}/`};
-            const quote=await captureQuote(page);
+            const dateMatch=overviewText.match(/At close:\s*([A-Za-z]{3,9}\s+\d{1,2},\s+\d{4})/i);
+      if(dateMatch){const d=new Date(dateMatch[1]);if(Number.isFinite(d.valueOf()))overviewDate=d.toISOString().slice(0,10);}
+      const quote=await captureQuote(page);
       if(quote){
+        const parsed=new Date(quote.date); overviewDate=Number.isNaN(parsed.valueOf())?overviewDate:parsed.toISOString().slice(0,10);
         stock.price=quote.price; stock.dayJmd=quote.dayJmd; stock.dayPct=quote.dayPct;
         stock.priceDate=`${quote.date} • SA delayed`; stock.source='SA';
         if(stock.ttmDps!=null && quote.price>0) stock.trailingYield=Number((stock.ttmDps/quote.price*100).toFixed(2));
         if(stock.buyLow!=null && stock.buyHigh!=null) stock.zoneStatus=quote.price<stock.buyLow?'below':quote.price>stock.buyHigh?'above':'in';
         console.log(`quote: J$${quote.price} ${quote.dayPct}% ${quote.date}`);
       } else console.log('quote: not captured; preserving prior dashboard quote');
-      for(const [field,label] of PERIODS){
+      for(const [field,label] of PERIODS.filter(([field])=>['m1','m3','m6','ytd','y1','y5'].includes(field))){
         const value=await capturePeriod(page,label);
-        if(value!=null && Number.isFinite(value)){
+        if(value!=null && Number.isFinite(value) && overviewDate){
           stock[field]=Number(value.toFixed(2));
           stock.performanceFieldStatus[field]='captured';
+          stock.performanceFieldAsOf[field]=overviewDate;
           console.log(`${label}: ${stock[field]}% (displayed SA)`);
         } else {
           if(field==='y5') stock.performanceFieldStatus.y5='not-captured';
@@ -220,7 +210,8 @@ for(const stock of data.stocks){
     const latestHistory=sortedHistory[0];
     if(latestHistory&&Number.isFinite(latestHistory.close)){
       const iso=latestHistory.date.toISOString().slice(0,10);
-      const currentIso=String(stock.priceDate||'').match(/20\d{2}-\d{2}-\d{2}/)?.[0]||null;
+      const currentDate=new Date(String(stock.priceDate||'').split(' • ')[0]);
+      const currentIso=Number.isNaN(currentDate.valueOf())?null:currentDate.toISOString().slice(0,10);
       if(!currentIso||iso>=currentIso){
         stock.price=Number(latestHistory.close.toFixed(2));
         stock.priceDate=`${iso} • SA delayed`;
@@ -264,10 +255,11 @@ for(const stock of data.stocks){
         console.log(`sinceListing: ${stock.sinceListing}% from ${stock.listingHistoryDate} (earliest SA trading history)`);
       }
     }
-    const fallbacks={w1:7,m1:30,m3:92,m6:183,y1:366};
-    for(const [field,days] of Object.entries(fallbacks)){
-      if(field==='w1' || stock[field]==null){
-        const v=historicalReturn(rows,days);
+    console.log(`SA history coverage: ${rows.length} rows, ${sortedHistory.at(-1)?.date.toISOString()} to ${latestHistory?.date.toISOString()}`);
+    const fallbacks={w1:[7,0],m1:[0,1],m3:[0,3],m6:[0,6],y1:[0,12],y5:[0,60]};
+    for(const [field,[days,months]] of Object.entries(fallbacks)){
+      {
+        const v=historicalReturn(rows,days,months);
         if(v!=null&&Number.isFinite(v)){
           stock[field]=Number(v.toFixed(2));
           stock.performanceFieldStatus[field]='history-derived';
@@ -275,7 +267,7 @@ for(const stock of data.stocks){
         }
       }
     }
-    if(stock.ytd==null){
+    {
       const v=ytdReturn(rows);
       if(v!=null&&Number.isFinite(v)){
         stock.ytd=Number(v.toFixed(2));
@@ -290,6 +282,9 @@ for(const stock of data.stocks){
       }
     }
     stock.performanceSource='SA';
+    stock.performancePriceBasis='StockAnalysis split-adjusted Close (excludes cash dividends)';
+    stock.performanceAsOf=latestHistory?.date.toISOString().slice(0,10)??null;
+    for(const field of ['w1','m1','ytd','m3','m6','y1','y5'])if(stock.performanceFieldStatus[field]==='history-derived')stock.performanceFieldAsOf[field]=stock.performanceAsOf;
   }catch(err){
     console.error(`${ticker} history: ${err.message}`);
     for(const field of ['w1','m1','ytd','m3','m6','y1']){

@@ -58,6 +58,19 @@ if(jseDates.length){
   const latest=new Date(Math.max(...jseDates.map(d=>d.getTime())));
   baseline.updated=latest.toISOString().slice(0,10);
 }
+
+// Historical performance is a separate StockAnalysis price series.
+for(const stock of baseline.stocks){
+  stock.performanceFieldSource={};
+  for(const field of ['w1','m1','ytd','m3','m6','y1','y5']){
+    const session=stock.performanceFieldAsOf?.[field];
+    const valid=Number.isFinite(stock[field]) && ['captured','history-derived'].includes(stock.performanceFieldStatus?.[field]) && session===baseline.updated;
+    if(!valid && Number.isFinite(stock[field]))stock.performanceFieldStatus[field]='session-unverified';
+    if(!valid)stock[field]=null;
+    stock.performanceFieldSource[field]=valid?'StockAnalysis':'unavailable';
+  }
+  stock.performanceSource='SA';
+}
 baseline.priceLabel='Latest completed JSE close';
 baseline.priceSourcePolicy='JSE Trade Summary/Trade Quotes primary; StockAnalysis historical/fallback; direct JSE instrument pages retained for company links and corporate actions.';
 baseline.refreshedAt=new Date().toISOString();
