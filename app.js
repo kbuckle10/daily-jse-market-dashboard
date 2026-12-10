@@ -6,7 +6,7 @@ const $=id=>document.getElementById(id);
 const tableBody=$('stockTableBody'),cardView=$('cardView'),tableView=$('tableView'),movementList=$('movementList'),rankingList=$('rankingList'),allocationBar=$('allocationBar'),allocationLegend=$('allocationLegend'),tickerSearch=$('tickerSearch'),tickerSearchResults=$('tickerSearchResults'),watchlistStatusFilter=$('watchlistStatusFilter'),showAllTickersBtn=$('showAllTickersBtn');
 const fmt=(v,d=2)=>v==null||Number.isNaN(Number(v))?'N/A':Number(v).toFixed(d);
 const pct=v=>v==null?'<span class="neutral">N/A</span>':`<span class="${v>0?'positive':v<0?'negative':'neutral'}">${v>0?'+':''}${fmt(v,1)}%</span>`;
-const periodPct=(s,field)=>{if(s[field]==null)return pct(null);const source=s.performanceFieldSource?.[field];const label=source==='JSE daily closes'?'JSE':source==='StockAnalysis'?'SA': 'Unverified';return `${pct(s[field])} <small class="neutral" title="${label==='SA'?'StockAnalysis fallback — separate price series':label==='JSE'?'Official JSE closing-price history':'Historical source not verified'}">${label}</small>`;};
+const periodPct=(s,field)=>{const source=s.performanceFieldSource?.[field]||s.performanceSource||'Unverified';const date=s.performanceFieldAsOf?.[field]||'date unverified';const label=String(source+' • '+date).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));return '<span title="'+label+'">'+pct(s[field])+'</span>';};
 const money=v=>v==null?'N/A':'J\u0024'+fmt(v,2);
 const dividendMoney=s=>s.latestDividend==null?'N/A':`${s.latestDividendCurrency==='TTD'?'TT$':s.latestDividendCurrency==='USD'?'US$':'J$'}${fmt(s.latestDividend,2)}`;
 const dateValue=v=>{const d=new Date(v);return Number.isNaN(d.valueOf())?0:d.valueOf();};
