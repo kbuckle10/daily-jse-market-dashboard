@@ -11,14 +11,14 @@ concurrency:
 jobs:
   smoke:
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: npm install
-      - name: Syntax and isolate GK
+      - name: Syntax and verify market universe
         run: |
           node --check scripts/refresh-sa-performance.mjs
           node --check scripts/merge-shards.mjs
@@ -28,8 +28,7 @@ jobs:
           import vm from 'node:vm';
           const c={window:{}};vm.runInNewContext(fs.readFileSync('data.js','utf8'),c);
           const d=c.window.JSE_DASHBOARD_DATA;
-          d.stocks=d.stocks.filter(s=>s.ticker==='GK');
-          if(d.stocks.length!==1)throw Error('GK missing');
+          if(d.stocks.length!==54)throw Error('Unexpected market universe: '+d.stocks.length);
           fs.writeFileSync('data.js','window.JSE_DASHBOARD_DATA = '+JSON.stringify(d)+';');
           JS
       - name: Install Chromium and capture diagnostics
@@ -50,9 +49,18 @@ jobs:
           import fs from 'node:fs';
           import vm from 'node:vm';
           const c={window:{}};vm.runInNewContext(fs.readFileSync('data.js','utf8'),c);
-          const s=c.window.JSE_DASHBOARD_DATA.stocks[0];
+          const stocks=c.window.JSE_DASHBOARD_DATA.stocks;
           const fields=['w1','m1','ytd','m3','m6','y1','y5'];
-          console.log(JSON.stringify({ticker:s.ticker,asOf:s.performanceAsOf,periods:fields.map(k=>({field:k,value:s[k],date:s.performanceFieldAsOf?.[k],status:s.performanceFieldStatus?.[k]}))},null,2));
-          const missing=fields.filter(k=>!Number.isFinite(s[k])||!s.performanceFieldAsOf?.[k]||s.performanceFieldAsOf[k]!==s.performanceAsOf);
-          if(missing.length)throw Error('Unverified SA periods: '+missing.join(', '));
+          const results=stocks.flatMap(s=>fields.map(k=>({ticker:s.ticker,field:k,value:s[k],date:s.performanceFieldAsOf?.[k],status:s.performanceFieldStatus?.[k],valid:Number.isFinite(s[k])&&!!s.performanceAsOf&&s.performanceFieldAsOf?.[k]===s.performanceAsOf&&['captured','history-derived'].includes(s.performanceFieldStatus?.[k])})));
+          fs.writeFileSync('performance-validation.json',JSON.stringify(results,null,2));
+          const missing=results.filter(r=>!r.valid);
+          console.log(JSON.stringify({stocks:stocks.length,total:results.length,passed:results.length-missing.length,unresolved:missing},null,2));
+          if(missing.length)throw Error('Unverified SA periods: '+missing.length);
           JS
+      - name: Preserve market validation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: market-performance-validation
+          path: performance-validation.json
+          retention-days: 3
