@@ -16,6 +16,6 @@ const path=require('path');
  return{count,rows:rows.length,invalid,violations,scrollLeft:shell.scrollLeft,tableWidth:shell.querySelector('table').getBoundingClientRect().width,viewport:shell.clientWidth};
  });
  console.log(JSON.stringify(result,null,2));
- if(result.rows<1||result.count!==18||result.invalid.length||result.violations.length||result.scrollLeft!==0)throw Error('Performance table geometry regression');
+ if(result.rows<1||result.count!==19||result.invalid.length||result.violations.length||result.scrollLeft!==0)throw Error('Performance table geometry regression');
  await browser.close();
 })().catch(e=>{console.error(e);process.exit(1)});
