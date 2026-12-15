@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-14T20:17:49.669Z",
+  "updatedAt": "2026-12-15T15:00:28.446Z",
   "tickers": {
     "SEP": [
       {
@@ -27049,7 +27049,7 @@
         "valueTraded": 0,
         "trades": 0,
         "sharesOutstanding": 6520000000,
-        "floatShares": 608250000
+        "floatShares": 576380000
       }
     ],
     "SIL": [
