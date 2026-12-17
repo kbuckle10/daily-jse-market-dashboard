@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-17T03:07:27.257Z",
+  "updatedAt": "2026-12-17T07:02:31.965Z",
   "tickers": {
     "SEP": [
       {
@@ -574,6 +574,15 @@
         "date": "2026-12-15",
         "close": 16.05,
         "volume": 182268,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": 4550000000,
+        "floatShares": 1040000000
+      },
+      {
+        "date": "2026-12-16",
+        "close": 15.93,
+        "volume": 142827,
         "valueTraded": 0,
         "trades": 0,
         "sharesOutstanding": 4550000000,
@@ -2326,6 +2335,15 @@
         "date": "2026-12-15",
         "close": 42.77,
         "volume": 7664,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": 3900000000,
+        "floatShares": 782770000
+      },
+      {
+        "date": "2026-12-16",
+        "close": 43.47,
+        "volume": 36687,
         "valueTraded": 0,
         "trades": 0,
         "sharesOutstanding": 3900000000,
@@ -6088,6 +6106,15 @@
         "trades": 0,
         "sharesOutstanding": 1040000000,
         "floatShares": 173750000
+      },
+      {
+        "date": "2026-12-16",
+        "close": 4.31,
+        "volume": 147,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": 1040000000,
+        "floatShares": 173750000
       }
     ],
     "MASSY": [
@@ -7836,6 +7863,15 @@
         "date": "2026-12-15",
         "close": 17.04,
         "volume": 491300,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": 1950000000,
+        "floatShares": 1070000000.0000001
+      },
+      {
+        "date": "2026-12-16",
+        "close": 17.16,
+        "volume": 49185,
         "valueTraded": 0,
         "trades": 0,
         "sharesOutstanding": 1950000000,
@@ -11335,6 +11371,15 @@
         "trades": 0,
         "sharesOutstanding": 851140000,
         "floatShares": 178350000
+      },
+      {
+        "date": "2026-12-16",
+        "close": 115.91,
+        "volume": 17346,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": 851140000,
+        "floatShares": 178350000
       }
     ],
     "EPLY": [
@@ -12424,6 +12469,15 @@
         "date": "2026-12-14",
         "close": 11.31,
         "volume": 21,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": 286030000,
+        "floatShares": 38250000
+      },
+      {
+        "date": "2026-12-16",
+        "close": 10,
+        "volume": 3204,
         "valueTraded": 0,
         "trades": 0,
         "sharesOutstanding": 286030000,
@@ -19710,6 +19764,15 @@
         "trades": 0,
         "sharesOutstanding": 3000000000,
         "floatShares": 2120000000
+      },
+      {
+        "date": "2026-12-16",
+        "close": 1.13,
+        "volume": 610015,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": 3000000000,
+        "floatShares": 1820000000
       }
     ],
     "XFUND": [
@@ -26821,6 +26884,15 @@
         "trades": 0,
         "sharesOutstanding": 36940000,
         "floatShares": 31670000
+      },
+      {
+        "date": "2026-12-16",
+        "close": 69,
+        "volume": 1,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": 36940000,
+        "floatShares": 31670000
       }
     ],
     "PAL": [
@@ -28339,6 +28411,15 @@
         "trades": 0,
         "sharesOutstanding": 436630000,
         "floatShares": 372080000
+      },
+      {
+        "date": "2026-12-16",
+        "close": 2.96,
+        "volume": 19815,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": 436630000,
+        "floatShares": 372080000
       }
     ],
     "QAINC": [
@@ -28841,6 +28922,15 @@
         "date": "2026-12-15",
         "close": 20.94,
         "volume": 2123880,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": 295650000,
+        "floatShares": 189700000
+      },
+      {
+        "date": "2026-12-16",
+        "close": 20.99,
+        "volume": 35141,
         "valueTraded": 0,
         "trades": 0,
         "sharesOutstanding": 295650000,
