@@ -190,6 +190,11 @@ jobs:
         run: |
           cp baseline/data.js data.js
           node scripts/merge-shards.mjs
+      - name: Recover missing official JSE closes centrally
+        run: |
+          npm install
+          npx playwright install chromium
+          JSE_MISSING_ONLY=1 node scripts/refresh-jse-market.mjs
       - name: Final dividend FX normalization
         run: npm run refresh:dividend-fx
       - name: Validate dividend and yield integrity
