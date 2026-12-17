@@ -195,6 +195,8 @@ jobs:
           npm install
           npx playwright install chromium
           JSE_MISSING_ONLY=1 node scripts/refresh-jse-market.mjs
+      - name: Preserve verified official close history when fallback is older or equal
+        run: node scripts/restore-official-close.mjs
       - name: Validate historical performance against recovered session
         run: node scripts/validate-performance-session.mjs
       - name: Final dividend FX normalization
