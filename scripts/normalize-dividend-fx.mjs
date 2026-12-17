@@ -18,6 +18,7 @@ async function latestUsdJmd(){
       const m=text.match(/USD\s+\$?([0-9]+(?:\.[0-9]+)?)\s+\$?([0-9]+(?:\.[0-9]+)?)/i);
       if(!m)throw new Error('USD rates not found');
       const buy=Number(m[1]),sell=Number(m[2]),rate=(buy+sell)/2;
+      if (!(buy>=100 && buy<=250 && sell>=buy && sell<=250 && sell-buy<=20)) throw new Error('Implausible USD/JMD quote');
       const dm=text.match(/([0-9]{1,2})\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+(?:20)?([0-9]{2})/i);
       const months={jan:'01',feb:'02',mar:'03',apr:'04',may:'05',jun:'06',jul:'07',aug:'08',sep:'09',oct:'10',nov:'11',dec:'12'};
       const rateDate=dm?`20${dm[3]}-${months[dm[2].toLowerCase()]}-${String(dm[1]).padStart(2,'0')}`:null;
@@ -188,6 +189,9 @@ for(const s of queue){
 // Canonical display/analysis yield is trailingYield for every ticker.
 // Do not let a stale source-specific currentDividendYield leak into narratives.
 for(const stock of queue){
+  if (String(stock.ttmDpsCurrency||'').toUpperCase()==='JMD' && stock.ttmDps!=null && Number(stock.price)>0 && Number(stock.ttmDps)>=0) {
+    stock.trailingYield=Number((Number(stock.ttmDps)/Number(stock.price)*100).toFixed(2));
+  }
   const canonical=Number(stock.trailingYield);
   if(Number.isFinite(canonical)&&canonical>=0&&canonical<=100){
     stock.currentDividendYield=canonical;

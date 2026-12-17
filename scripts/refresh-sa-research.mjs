@@ -242,7 +242,14 @@ for (const s of data.stocks) {
   s.payoutRatio = dv.payout ?? st.payout ?? s.payoutRatio ?? null;
   s.dividendGrowth = dv.dividendGrowth ?? s.dividendGrowth ?? null;
 
-  if (!dividendFetchOk) {
+  if (s.ttmDpsStatus === 'official-jse-corporate-actions-trailing-12m' && s.ttmDps != null) {
+    // SA JMSE amounts are JMD equivalents, not native declaration amounts.
+    // Retain the official paid history until corporate-action collection replaces it.
+    const native = String(s.ttmDpsCurrency || 'JMD').toUpperCase();
+    const rate = native === 'JMD' ? 1 : Number(s.currentFxRate);
+    if (Number(s.price)>0 && rate>0) s.trailingYield=Number((Number(s.ttmDps)*rate/Number(s.price)*100).toFixed(2));
+    s.dividendDataStatus = 'validated-official-history-retained';
+  } else if (!dividendFetchOk) {
     s.ttmDps = null;
     s.trailingYield = null;
     s.dividendDataStatus = 'scraper-error';
@@ -250,6 +257,8 @@ for (const s of data.stocks) {
     const validated = validateDividend(num(s.price), dv);
     s.dividendDataStatus = validated.status;
     s.ttmDps = validated.dps;
+    s.ttmDpsCurrency = 'JMD';
+    s.ttmDpsStatus = 'stockanalysis-jmse-jmd';
     s.trailingYield = validated.yield;
   }
 

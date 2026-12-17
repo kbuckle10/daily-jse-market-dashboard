@@ -40,4 +40,10 @@ data.universeSource=LISTED_URL;
 data.instrumentLinksUpdated=new Date().toISOString();
 if(changed||matched||discovered) writeData(data);
 console.log(`JSE direct links matched ${matched}/${data.stocks.length}; changed ${changed}.`);
-if(!matched) process.exitCode=2;
+if(!matched){
+  const valid = data.stocks.length >= 20 && data.stocks.every(s=>{
+    try { const u=new URL(s.jseUrl||s.jse); return u.hostname==='www.jamstockex.com' && u.pathname==='/trading/instruments/' && /^\d+$/.test(u.searchParams.get('instrument')||''); } catch { return false; }
+  });
+  if(!valid) process.exitCode=2;
+  else console.warn('::warning title=JSE discovery unavailable::Retaining existing instrument universe and links; new listings not verified.');
+}
