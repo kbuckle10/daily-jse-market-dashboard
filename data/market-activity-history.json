@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-17T07:02:31.965Z",
+  "updatedAt": "2026-12-17T07:11:16.031Z",
   "tickers": {
     "SEP": [
       {
@@ -2632,6 +2632,15 @@
       },
       {
         "date": "2026-10-30",
+        "close": 70.11,
+        "volume": 0,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": 3110000000,
+        "floatShares": 832800000
+      },
+      {
+        "date": "2026-12-15",
         "close": 70.11,
         "volume": 0,
         "valueTraded": 0,
@@ -16303,6 +16312,15 @@
         "trades": 0,
         "sharesOutstanding": 67500000,
         "floatShares": 19000000
+      },
+      {
+        "date": "2026-12-15",
+        "close": 9.4,
+        "volume": 0,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": 67500000,
+        "floatShares": 19000000
       }
     ],
     "MGL": [
@@ -18082,6 +18100,15 @@
         "volume": 22,
         "valueTraded": null,
         "trades": null,
+        "sharesOutstanding": 309970000,
+        "floatShares": 279060000
+      },
+      {
+        "date": "2026-12-15",
+        "close": 6.65,
+        "volume": 0,
+        "valueTraded": 0,
+        "trades": 0,
         "sharesOutstanding": 309970000,
         "floatShares": 279060000
       }
@@ -20713,6 +20740,15 @@
         "trades": 0,
         "sharesOutstanding": 5100000000,
         "floatShares": 3080000000
+      },
+      {
+        "date": "2026-12-15",
+        "close": 0.57,
+        "volume": 0,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": 5100000000,
+        "floatShares": 3080000000
       }
     ],
     "SELECTMD": [
@@ -21071,6 +21107,15 @@
         "date": "2026-11-11",
         "close": 1.21,
         "volume": 31,
+        "valueTraded": 0,
+        "trades": 0,
+        "sharesOutstanding": null,
+        "floatShares": null
+      },
+      {
+        "date": "2026-12-15",
+        "close": 1.21,
+        "volume": 0,
         "valueTraded": 0,
         "trades": 0,
         "sharesOutstanding": null,
