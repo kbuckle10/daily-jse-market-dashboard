@@ -195,6 +195,8 @@ jobs:
           npm install
           npx playwright install chromium
           JSE_MISSING_ONLY=1 node scripts/refresh-jse-market.mjs
+      - name: Validate historical performance against recovered session
+        run: node scripts/validate-performance-session.mjs
       - name: Final dividend FX normalization
         run: npm run refresh:dividend-fx
       - name: Validate dividend and yield integrity
