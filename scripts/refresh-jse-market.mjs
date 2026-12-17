@@ -164,8 +164,8 @@ function activityQuality(table,parsed){
 const data=readDashboard();
 const missingOnly=process.env.JSE_MISSING_ONLY==='1';
 const session=String(data.updated||'');
-const tickers=data.stocks.filter(s=>!missingOnly||s.source!=='JSE'||formatDate(String(s.priceDate||'').split(' • ')[0])!==formatDate(session)).map(s=>String(s.ticker).toUpperCase());
-if(!tickers.length){console.log('All official closes already present; skipping central recovery.');process.exit(0);}
+const tickers=data.stocks.map(s=>String(s.ticker).toUpperCase());
+
 const browser=await chromium.launch({headless:true});
 const context=await browser.newContext({viewport:{width:1600,height:1100},locale:'en-US',timezoneId:'America/Jamaica',userAgent:'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36',extraHTTPHeaders:{'Accept-Language':'en-US,en;q=0.9'}});
 const page=await context.newPage();
@@ -218,12 +218,13 @@ try {
     if(!captured.size) console.warn(body.slice(0,3000));
   }
 } finally { await browser.close(); }
-if(missingOnly&&(!tradeDate||formatDate(session)!==tradeDate)){
+if(missingOnly&&(!tradeDate||!formatDate(session)||new Date(tradeDate)<new Date(formatDate(session)))){
   console.warn('::warning title=JSE recovery date mismatch::No verified matching session; preserving existing data.');
   process.exit(0);
 }
 let updated=0;
 for(const stock of data.stocks){
+  if(missingOnly && stock.source==='JSE' && formatDate(String(stock.priceDate||'').split(' • ')[0])===tradeDate) continue;
   const quote=captured.get(String(stock.ticker).toUpperCase()); if(!quote) continue;
   if(!Number.isFinite(quote.price)||quote.price<=0){console.warn(`${stock.ticker}: JSE activity row has no valid closing price; preserving existing quote and skipping JSE price publish.`);continue;}
   stock.price=Number(quote.price.toFixed(2));
@@ -255,7 +256,7 @@ for(const stock of data.stocks){
   updated++; console.log(`${stock.ticker}: J$${stock.price}${tradeDate?` • ${tradeDate}`:' • date unchanged (not proven by Trade Summary)'}`);
 }
 if(updated){
-  if(tradeDate&&!missingOnly)data.updated=tradeDate.replace(/^([A-Z][a-z]{2})/,m=>({Jan:'January',Feb:'February',Mar:'March',Apr:'April',May:'May',Jun:'June',Jul:'July',Aug:'August',Sep:'September',Oct:'October',Nov:'November',Dec:'December'}[m]||m));
+  if(tradeDate)data.updated=tradeDate.replace(/^([A-Z][a-z]{2})/,m=>({Jan:'January',Feb:'February',Mar:'March',Apr:'April',May:'May',Jun:'June',Jul:'July',Aug:'August',Sep:'September',Oct:'October',Nov:'November',Dec:'December'}[m]||m));
   data.priceLabel='JSE official close where available / StockAnalysis delayed fallback'; writeDashboard(data);
   console.log(`SUCCESS: JSE updated ${updated}/${tickers.length}; collector run date was never used as a trade date.`);
 }else console.warn(`WARNING: JSE updated 0/${tickers.length}; preserving fallback values.`);
