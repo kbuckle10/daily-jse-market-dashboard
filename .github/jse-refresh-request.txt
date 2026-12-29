@@ -1,3 +1,3 @@
 Manual collector recovery
-Requested Jamaica: 2026-12-24T15:17:44-05:00
-Expected JSE session: 2026-12-24
+Requested Jamaica: 2026-12-28T20:13:05-05:00
+Expected JSE session: 2026-12-28
