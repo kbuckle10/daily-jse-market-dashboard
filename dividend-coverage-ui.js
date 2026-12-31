@@ -14,7 +14,17 @@
   function relabelTile(){const tile=document.querySelector('.filter-tile[data-filter="dividend"]');if(!tile)return;const a=tile.querySelector('span'),b=tile.querySelector('small');if(a)a.textContent='Upcoming payments';if(b)b.textContent='Pay date still ahead';}
   function tickerFromCard(card){return card.querySelector('h3')?.textContent?.trim().toUpperCase()||'';}
   function block(s){const c=coverage(s);return `<div class="coverage-block" data-dividend-coverage><div class="coverage-summary" role="button" tabindex="0" aria-expanded="false" title="${detail(c)}"><span>Dividend coverage</span><span class="coverage-chip ${tone(c.earnings)}">Earnings ${fmt(c.earnings)} • ${label(c.earnings)}</span><span class="coverage-chip ${tone(c.fcf)}">FCF ${fmt(c.fcf)} • ${label(c.fcf)}</span></div><p class="coverage-detail">${detail(c)}. Green = healthy/strong, amber = moderate/tight, red = weak (&lt;1×), neutral = N/A because the required input is unavailable.</p></div>`;}
-  function decorateCards(){document.querySelectorAll('.stock-card').forEach(card=>{const s=byTicker.get(tickerFromCard(card));if(!s)return;card.querySelector('[data-dividend-coverage]')?.remove();const target=[...card.querySelectorAll('.metric-row')].find(x=>/(?:current|trailing) yield/i.test(x.textContent));if(target)target.insertAdjacentHTML('afterend',block(s));});}
+  function decorateCards(){
+    document.querySelectorAll('.stock-card').forEach(card=>{
+      if(card.querySelector('[data-dividend-coverage]'))return;
+      const s=byTicker.get(tickerFromCard(card));
+      if(!s)return;
+      const rows=[...card.querySelectorAll('.metric-row')];
+      const target=rows.find(row=>/^net yield$/i.test(row.firstElementChild?.textContent.trim())) ||
+        rows.find(row=>/^(gross|current|trailing) yield$/i.test(row.firstElementChild?.textContent.trim()));
+      target?.insertAdjacentHTML('afterend',block(s));
+    });
+  }
   function decorateTable(){ensureHeader();const head=document.querySelector('#tableView thead tr');if(!head)return;const coverageIndex=[...head.children].findIndex(th=>th.textContent.trim()==='Coverage');if(coverageIndex<0)return;document.querySelectorAll('#stockTableBody tr').forEach(row=>{const ticker=row.querySelector('.ticker')?.textContent?.trim().toUpperCase(),s=byTicker.get(ticker);if(!s)return;const cell=row.children[coverageIndex];if(!cell||!cell.matches('[data-coverage-cell]'))return;cell.title=detail(coverage(s));});}
   function decorateFramework(){const driver=[...document.querySelectorAll('.score-driver')].find(x=>x.querySelector('strong')?.textContent.trim()==='Dividend');if(!driver)return;const metrics=driver.querySelector('.score-driver-metrics');if(metrics&&!metrics.querySelector('[data-coverage-metric]'))metrics.insertAdjacentHTML('beforeend','<span data-coverage-metric>Dividend coverage</span>');const p=driver.querySelector('p');if(p)p.textContent='Dividend yield is judged together with safety, not on yield alone. Earnings coverage (EPS TTM ÷ TTM DPS) and FCF coverage (100 ÷ FCF payout %) show whether earnings and cash flow support the dividend. Strong/healthy coverage supports the income case; tight coverage warrants caution; below 1× is weak. N/A means the required input is unavailable, not that coverage is weak.';}
   function toggle(e){const summary=e.target.closest?.('.coverage-summary');if(!summary)return;if(e.type==='keydown'&&!['Enter',' '].includes(e.key))return;if(e.type==='keydown')e.preventDefault();const b=summary.closest('.coverage-block'),open=!b.classList.contains('open');b.classList.toggle('open',open);summary.setAttribute('aria-expanded',String(open));}
